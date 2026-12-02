@@ -2,14 +2,15 @@
 
 <img src="frontend/public/drishti-logo.png" alt="Drishti Portal Logo" width="96" />
 
-# DRISHTI PORTAL — Centrix Sentinel
+# DRISHTI PORTAL
 
 ### AI-Assisted Aerial Surveillance, Crowd Intelligence & Geospatial Incident-Awareness Platform
 
 **`"SEE THE SIGNAL. REVIEW THE CONTEXT. ACT WITH CONFIDENCE."`**
 
-*CipherCop 2026 | Track 1: AI for Smart Public Safety*
+**🏆 3rd Prize Winner — CipherCop Hackathon 2026 | Track 1: AI for Smart Public Safety**
 
+[![CipherCop 2026](https://img.shields.io/badge/CipherCop%20Hackathon%202026-3rd%20Prize%20Winner-F59E0B?style=for-the-badge)](https://github.com/kanduririshik/Drishti-CipherCop)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -23,7 +24,7 @@
 
 ## Overview
 
-**Drishti Portal (Centrix Sentinel)** is a full-stack, government-grade public-safety command-and-control prototype for analyzing authorized aerial UAV feeds, elevated mast recordings, and live camera streams. It combines **VisDrone-tuned YOLO11s** object detection, **ByteTrack** multi-object tracking, **YuNet + SFace** facial watchlist matching, **image-space crowd density estimation**, **Shapely restricted-zone polygon monitoring**, **Leaflet geospatial mapping**, and **human-in-the-loop incident review** within a unified operational dashboard.
+**Drishti Portal** is a full-stack, government-grade public-safety command-and-control prototype for analyzing authorized aerial UAV feeds, elevated mast recordings, and live camera streams. It combines **VisDrone-tuned YOLO11s** object detection, **ByteTrack** multi-object tracking, **YuNet + SFace** facial watchlist matching, **image-space crowd density estimation**, **Shapely restricted-zone polygon monitoring**, **Leaflet geospatial mapping**, and **human-in-the-loop incident review** within a unified operational dashboard.
 
 > **Core Responsible AI Principle:**
 > *"AI identifies observable conditions. Human operators review the evidence and make decisions."*
