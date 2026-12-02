@@ -1,0 +1,25 @@
+# Python & Backend Environment
+backend/.venv/
+backend/.env
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Runtime SQLite Databases & Generated Media Artifacts
+backend/database/*.db
+backend/uploads/*
+backend/processed/*
+backend/evidence/*
+backend/exports/*
+
+# Frontend Dependencies, Env & Build Artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/*.tsbuildinfo
+
+# OS / Editor Files
+.DS_Store
+Thumbs.db
+*.log

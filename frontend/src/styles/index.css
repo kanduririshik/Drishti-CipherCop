@@ -1,0 +1,62 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: #f3f6fa;
+    color: #1d2939;
+  }
+}
+
+/* Restrained scrollbar for command-and-control tables and sidebar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f6fa;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5d0dc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9aa8b8;
+}
+
+.leaflet-container {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  z-index: 1;
+}
+
+@keyframes drishti-shine {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  55% {
+    transform: translateX(160%) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(160%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.animate-drishti-shine {
+  animation: drishti-shine 4.2s ease-in-out infinite;
+}
