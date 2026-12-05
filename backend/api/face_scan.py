@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from database.session import get_db
 from services.face_scan_service import face_scan_service
-from utils.auth import get_operator_context
+from utils.auth import ensure_not_public_demo, get_operator_context
 from utils.file_utils import resolve_safe_path
 
 router = APIRouter(prefix="/face-scan", tags=["Facial Scanning"])
@@ -25,6 +25,7 @@ async def scan_faces_in_video(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """Scan all faces across a video and match against the uploaded target photo using YuNet + SFace."""
+    ensure_not_public_demo("Biometric facial scanning")
     return await face_scan_service.analyze_photo_against_video(
         db,
         photo=photo,
@@ -39,6 +40,7 @@ async def scan_faces_in_video(
 @router.get("/artifacts/{scan_id}/{filename}")
 def get_face_scan_artifact(scan_id: str, filename: str) -> FileResponse:
     """Safely serve generated face crop thumbnails, annotated evidence frames, and scan video."""
+    ensure_not_public_demo("Facial scan artifacts")
     safe_scan_dir = resolve_safe_path(settings.face_scans_path, Path(scan_id).name)
     target = resolve_safe_path(safe_scan_dir, Path(filename).name)
     if not target.exists():

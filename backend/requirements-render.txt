@@ -1,0 +1,20 @@
+# Optional CPU-only / headless Render requirements for constrained 512MB RAM builds.
+# Keeps PyTorch CPU wheels and avoids GUI/X11 dependencies from opencv-python.
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.9
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-multipart==0.0.34
+numpy==2.5.5
+pandas==3.1.1
+opencv-python-headless==5.1.0.95
+torch
+torchvision
+ultralytics==8.4.220
+lap==0.5.14
+shapely==2.2.0
+reportlab==5.1.2
+pytest==9.2.0
+httpx==0.29.0

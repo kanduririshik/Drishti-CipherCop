@@ -33,8 +33,18 @@ async def lifespan(_: FastAPI):
     progress_manager.set_loop(asyncio.get_running_loop())
     init_db()
     warm_future = None
-    if not os.getenv("PYTEST_CURRENT_TEST"):
+    if (
+        settings.prewarm_yolo
+        and not settings.public_demo_mode
+        and not os.getenv("PYTEST_CURRENT_TEST")
+    ):
         warm_future = _executor.submit(_warm_yolo_weights)
+    else:
+        logger.info(
+            "Skipping startup YOLO pre-warm (prewarm_yolo=%s, public_demo_mode=%s).",
+            settings.prewarm_yolo,
+            settings.public_demo_mode,
+        )
     yield
     if warm_future is not None and not warm_future.done():
         warm_future.cancel()
@@ -55,6 +65,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -72,8 +83,21 @@ def read_root():
         "service": settings.app_name,
         "environment": settings.app_environment,
         "version": settings.app_version,
+        "public_demo_mode": settings.public_demo_mode,
         "docs_url": "/docs",
         "health_url": f"{settings.api_prefix}/health",
+    }
+
+
+@app.get("/healthz", tags=["Root"])
+@app.get("/api/healthz", tags=["Root"])
+def read_liveness():
+    """Ultra-lightweight liveness probe that avoids heavy imports or DB queries."""
+    return {
+        "status": "ok",
+        "service": settings.app_name,
+        "environment": settings.app_environment,
+        "public_demo_mode": settings.public_demo_mode,
     }
 
 
@@ -119,6 +143,12 @@ async def video_job_progress_websocket(websocket: WebSocket, video_id: int):
 @app.websocket("/ws/live-camera")
 async def live_camera_stream_websocket(websocket: WebSocket):
     """Authenticated WebSocket streaming binary JPEG video frames + throttled telemetry."""
+    if settings.public_demo_mode:
+        await websocket.close(
+            code=1008,
+            reason="Live surveillance camera streaming is disabled in public demo mode.",
+        )
+        return
     operator = websocket.query_params.get("operator", "")
     token = websocket.query_params.get("token", "")
     if not is_authorized_ws_operator(operator, token):

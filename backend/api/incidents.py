@@ -14,7 +14,7 @@ from services.incident_service import (
     list_incidents,
     review_incident,
 )
-from utils.auth import get_operator_context
+from utils.auth import ensure_not_public_demo, get_operator_context
 from utils.schemas import IncidentCreate, IncidentRead, IncidentReviewUpdate, OperatorReviewRead
 
 router = APIRouter(prefix="/incidents", tags=["Incident Management"])
@@ -104,6 +104,7 @@ def add_incident(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> IncidentRead:
+    ensure_not_public_demo("Manual incident creation")
     return create_incident(db, payload, actor=actor)
 
 

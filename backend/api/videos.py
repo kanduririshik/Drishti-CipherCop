@@ -16,7 +16,7 @@ from services.video_service import (
     resolve_original_video_path,
     resolve_processed_video_path,
 )
-from utils.auth import get_operator_context
+from utils.auth import ensure_not_public_demo, get_operator_context
 from utils.schemas import DetectionRead, ProcessStartRequest, ProcessingJobRead, VideoJobRead
 
 router = APIRouter(prefix="/videos", tags=["Video Surveillance"])
@@ -44,6 +44,7 @@ async def upload_video(
     db: Session = Depends(get_db),
 ) -> VideoJobRead:
     """Upload an aerial surveillance recording, inspect metadata via OpenCV, and register job."""
+    ensure_not_public_demo("Surveillance video upload")
     resolved_title = title.strip() or (file.filename or "Surveillance Recording")
     return await ingest_uploaded_video(
         db,
@@ -73,6 +74,7 @@ def trigger_video_processing(
     db: Session = Depends(get_db),
 ) -> ProcessingJobRead:
     """Start YOLO 11 Nano + ByteTrack processing on an uploaded video."""
+    ensure_not_public_demo("Surveillance video processing")
     return start_video_processing(db, video_id, options, actor=actor, run_async=not sync)
 
 
@@ -138,4 +140,5 @@ def remove_video_job(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> None:
+    ensure_not_public_demo("Video record deletion")
     delete_video_job(db, video_id, actor=actor)

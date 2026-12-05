@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from database.session import get_db
 from services.alert_service import create_alert_rule, list_alert_rules, update_alert_rule
 from services.incident_service import get_incident_or_404, list_incidents, review_incident
-from utils.auth import get_operator_context
+from utils.auth import ensure_not_public_demo, get_operator_context
 from utils.schemas import (
     AlertRuleCreate,
     AlertRuleRead,
@@ -51,6 +51,7 @@ def add_alert_rule(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> AlertRuleRead:
+    ensure_not_public_demo("Alert rule creation")
     return create_alert_rule(db, payload, actor=actor)
 
 
@@ -61,6 +62,7 @@ def patch_alert_rule(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> AlertRuleRead:
+    ensure_not_public_demo("Alert rule modification")
     return update_alert_rule(db, rule_id, payload, actor=actor)
 
 

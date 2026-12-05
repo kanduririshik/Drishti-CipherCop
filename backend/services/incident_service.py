@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from models.incident import Incident
 from models.operator_review import OperatorReview
 from services.audit_service import record_audit_log
@@ -25,6 +26,8 @@ def list_incidents(
 ) -> List[Incident]:
     """Return incident records with chronological ordering, filters, and pagination."""
     query = db.query(Incident)
+    if settings.public_demo_mode:
+        query = query.filter(Incident.is_demo_data.is_(True))
     if status_filter:
         query = query.filter(Incident.status == status_filter.lower())
     if priority_filter:
@@ -66,6 +69,8 @@ def get_incident_timeline(
 ) -> Dict[str, Any]:
     """Return paginated chronological incident timeline with video seek timestamps."""
     query = db.query(Incident)
+    if settings.public_demo_mode:
+        query = query.filter(Incident.is_demo_data.is_(True))
     if severity:
         query = query.filter(Incident.priority == severity.lower())
     if category:
@@ -122,7 +127,10 @@ def get_incident_timeline(
 
 
 def get_incident_or_404(db: Session, incident_id: int) -> Incident:
-    incident = db.query(Incident).filter(Incident.id == incident_id).first()
+    query = db.query(Incident).filter(Incident.id == incident_id)
+    if settings.public_demo_mode:
+        query = query.filter(Incident.is_demo_data.is_(True))
+    incident = query.first()
     if not incident:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
     return incident
@@ -191,6 +199,7 @@ def review_incident(
             f"to '{payload.status}'. Notes: {payload.operator_notes}"
         ),
         severity=severity,
+        is_demo_data=incident.is_demo_data,
     )
     return incident
 

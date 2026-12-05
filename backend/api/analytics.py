@@ -14,7 +14,7 @@ from services.analytics_service import (
     get_vehicle_analytics,
 )
 from services.crowd_service import crowd_video_service
-from utils.auth import get_operator_context
+from utils.auth import ensure_not_public_demo, get_operator_context
 from utils.file_utils import resolve_safe_path
 
 router = APIRouter(prefix="/analytics", tags=["Incident & Detection Analytics"])
@@ -41,6 +41,7 @@ async def analyze_crowd_video(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """Upload or select a video to compute exact YOLO11n + ByteTrack person counts."""
+    ensure_not_public_demo("Crowd video inference")
     return await crowd_video_service.analyze_video(
         db,
         video=video,

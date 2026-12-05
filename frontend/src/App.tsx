@@ -19,7 +19,7 @@ export const App: React.FC = () => {
     <AuthProvider>
       <DemoModeProvider>
         <ToastProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Routes>
               <Route element={<PortalLayout />}>
                 <Route path="/" element={<DashboardPage />} />

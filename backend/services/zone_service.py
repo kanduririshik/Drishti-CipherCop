@@ -45,6 +45,7 @@ except ModuleNotFoundError:  # pragma: no cover - fallback when Shapely wheel is
                     inside = not inside
             return inside
 
+from app.config import settings
 from models.zone import Zone
 from services.audit_service import record_audit_log
 from services.detection_service import DetectionItem
@@ -61,6 +62,8 @@ def list_zones(
 ) -> List[Zone]:
     """Return configured monitoring zones with optional filters."""
     query = db.query(Zone)
+    if settings.public_demo_mode:
+        query = query.filter(Zone.is_demo_data.is_(True))
     if zone_type:
         query = query.filter(Zone.zone_type == zone_type)
     if active_only is not None:
@@ -74,7 +77,10 @@ def list_zones(
 
 
 def get_zone_or_404(db: Session, zone_id: int) -> Zone:
-    zone = db.query(Zone).filter(Zone.id == zone_id).first()
+    query = db.query(Zone).filter(Zone.id == zone_id)
+    if settings.public_demo_mode:
+        query = query.filter(Zone.is_demo_data.is_(True))
+    zone = query.first()
     if not zone:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Zone not found.")
     return zone

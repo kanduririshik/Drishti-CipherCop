@@ -1,17 +1,30 @@
 from collections import Counter
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from models import AuditLog, Camera, Incident, VideoJob, Zone
 from utils.schemas import DashboardSummaryRead
 
 
 def get_dashboard_summary(db: Session) -> DashboardSummaryRead:
     """Compute real-time command dashboard metrics directly from SQLite records."""
-    cameras = db.query(Camera).all()
-    zones = db.query(Zone).all()
-    jobs = db.query(VideoJob).all()
-    incidents = db.query(Incident).order_by(Incident.detected_at.desc()).all()
-    recent_audit = db.query(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(8).all()
+    cam_q = db.query(Camera)
+    zone_q = db.query(Zone)
+    job_q = db.query(VideoJob)
+    inc_q = db.query(Incident)
+    audit_q = db.query(AuditLog)
+    if settings.public_demo_mode:
+        cam_q = cam_q.filter(Camera.is_demo_data.is_(True))
+        zone_q = zone_q.filter(Zone.is_demo_data.is_(True))
+        job_q = job_q.filter(VideoJob.is_demo_data.is_(True))
+        inc_q = inc_q.filter(Incident.is_demo_data.is_(True))
+        audit_q = audit_q.filter(AuditLog.is_demo_data.is_(True))
+
+    cameras = cam_q.all()
+    zones = zone_q.all()
+    jobs = job_q.all()
+    incidents = inc_q.order_by(Incident.detected_at.desc()).all()
+    recent_audit = audit_q.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(8).all()
 
     priority_counts = Counter(inc.priority for inc in incidents)
     category_counts = Counter(inc.category for inc in incidents)

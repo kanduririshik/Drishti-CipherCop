@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from database.session import get_db
 from services.zone_service import create_zone, delete_zone, get_zone_or_404, list_zones, update_zone
-from utils.auth import get_operator_context
+from utils.auth import ensure_not_public_demo, get_operator_context
 from utils.schemas import ZoneCreate, ZoneRead, ZoneUpdate
 
 router = APIRouter(prefix="/zones", tags=["Zone Configuration"])
@@ -34,6 +34,7 @@ def add_zone(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> ZoneRead:
+    ensure_not_public_demo("Zone creation")
     return create_zone(db, payload, actor=actor)
 
 
@@ -44,6 +45,7 @@ def patch_zone(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> ZoneRead:
+    ensure_not_public_demo("Zone modification")
     return update_zone(db, zone_id, payload, actor=actor)
 
 
@@ -53,4 +55,5 @@ def remove_zone(
     actor: str = Depends(get_operator_context),
     db: Session = Depends(get_db),
 ) -> None:
+    ensure_not_public_demo("Zone deletion")
     delete_zone(db, zone_id, actor=actor)

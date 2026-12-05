@@ -23,13 +23,18 @@ from utils.file_utils import (
 def list_video_jobs(db: Session, *, status_filter: Optional[str] = None) -> List[VideoJob]:
     """List uploaded surveillance video recordings newest-first."""
     query = db.query(VideoJob)
+    if settings.public_demo_mode:
+        query = query.filter(VideoJob.is_demo_data.is_(True))
     if status_filter:
         query = query.filter(VideoJob.status == status_filter)
     return query.order_by(VideoJob.created_at.desc(), VideoJob.id.desc()).all()
 
 
 def get_video_job_or_404(db: Session, job_id: int) -> VideoJob:
-    job = db.query(VideoJob).filter(VideoJob.id == job_id).first()
+    query = db.query(VideoJob).filter(VideoJob.id == job_id)
+    if settings.public_demo_mode:
+        query = query.filter(VideoJob.is_demo_data.is_(True))
+    job = query.first()
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video recording not found.")
     return job

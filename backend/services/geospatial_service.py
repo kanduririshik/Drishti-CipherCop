@@ -1,6 +1,7 @@
 from typing import Any, Dict, List
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from models.camera import Camera
 from models.incident import Incident
 from models.zone import Zone
@@ -12,7 +13,10 @@ GEOSPATIAL_NOTE = (
 
 
 def get_geospatial_cameras(db: Session) -> Dict[str, Any]:
-    cameras = db.query(Camera).order_by(Camera.id.asc()).all()
+    query = db.query(Camera)
+    if settings.public_demo_mode:
+        query = query.filter(Camera.is_demo_data.is_(True))
+    cameras = query.order_by(Camera.id.asc()).all()
     return {
         "coordinate_precision_note": GEOSPATIAL_NOTE,
         "count": len(cameras),
@@ -35,7 +39,10 @@ def get_geospatial_cameras(db: Session) -> Dict[str, Any]:
 
 
 def get_geospatial_incidents(db: Session) -> Dict[str, Any]:
-    incidents = db.query(Incident).order_by(Incident.detected_at.desc()).all()
+    query = db.query(Incident)
+    if settings.public_demo_mode:
+        query = query.filter(Incident.is_demo_data.is_(True))
+    incidents = query.order_by(Incident.detected_at.desc()).all()
     return {
         "coordinate_precision_note": GEOSPATIAL_NOTE,
         "count": len(incidents),
@@ -61,7 +68,10 @@ def get_geospatial_incidents(db: Session) -> Dict[str, Any]:
 
 
 def get_geospatial_zones(db: Session) -> Dict[str, Any]:
-    zones: List[Zone] = db.query(Zone).order_by(Zone.id.asc()).all()
+    query = db.query(Zone)
+    if settings.public_demo_mode:
+        query = query.filter(Zone.is_demo_data.is_(True))
+    zones: List[Zone] = query.order_by(Zone.id.asc()).all()
     return {
         "count": len(zones),
         "zones": [

@@ -1,6 +1,8 @@
+import os
 from pathlib import Path
 from typing import List
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
@@ -20,8 +22,11 @@ class Settings(BaseSettings):
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:5174,http://127.0.0.1:5174,"
-        "http://localhost:4173,http://127.0.0.1:4173"
+        "http://localhost:4173,http://127.0.0.1:4173,"
+        "https://drishti-portal.vercel.app,"
+        "https://kanduririshik.github.io"
     )
+    cors_origin_regex: str = r"^https://drishti-portal(-[a-z0-9-]+)?\.vercel\.app$"
 
     database_url: str = f"sqlite:///{(BACKEND_ROOT / 'database' / 'centrix_sentinel.db').as_posix()}"
 
@@ -43,6 +48,10 @@ class Settings(BaseSettings):
     heatmap_grid_cols: int = 12
 
     seed_demo_data: bool = True
+    prewarm_yolo: bool = False
+    public_demo_mode: bool = Field(
+        default_factory=lambda: os.getenv("RENDER", "").strip().lower() in ("1", "true", "yes")
+    )
 
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_ROOT / ".env"),

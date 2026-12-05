@@ -44,7 +44,7 @@ interface SidebarProps {
 
 export const CentrixShieldLogo: React.FC<{ className?: string }> = ({ className = "h-10 w-10" }) => (
   <img
-    src="/drishti-logo.png"
+    src={`${import.meta.env.BASE_URL}drishti-logo.png`}
     alt="Drishti Portal Logo"
     className={`${className} select-none object-contain`}
     draggable={false}

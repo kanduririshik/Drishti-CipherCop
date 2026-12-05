@@ -2,6 +2,7 @@ from typing import List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from models.camera import Camera
 from services.audit_service import record_audit_log
 from utils.schemas import CameraCreate, CameraUpdate
@@ -15,6 +16,8 @@ def list_cameras(
 ) -> List[Camera]:
     """Return configured cameras with optional status and text filters."""
     query = db.query(Camera)
+    if settings.public_demo_mode:
+        query = query.filter(Camera.is_demo_data.is_(True))
     if status_filter:
         query = query.filter(Camera.status == status_filter)
     if search:
@@ -26,7 +29,10 @@ def list_cameras(
 
 
 def get_camera_or_404(db: Session, camera_id: int) -> Camera:
-    camera = db.query(Camera).filter(Camera.id == camera_id).first()
+    query = db.query(Camera).filter(Camera.id == camera_id)
+    if settings.public_demo_mode:
+        query = query.filter(Camera.is_demo_data.is_(True))
+    camera = query.first()
     if not camera:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Camera not found.")
     return camera

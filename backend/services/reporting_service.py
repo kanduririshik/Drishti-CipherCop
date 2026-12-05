@@ -34,7 +34,10 @@ def _query_report_data(
         date_to=date_to,
         limit=500,
     )
-    cameras = {c.id: c for c in db.query(Camera).all()}
+    cam_q = db.query(Camera)
+    if settings.public_demo_mode:
+        cam_q = cam_q.filter(Camera.is_demo_data.is_(True))
+    cameras = {c.id: c for c in cam_q.all()}
     return incidents, cameras
 
 

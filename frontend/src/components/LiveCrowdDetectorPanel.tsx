@@ -172,6 +172,7 @@ export const LiveCrowdDetectorPanel: React.FC = () => {
     const wsUrl = sentinelApi.buildLiveCameraWsUrl(operator.name);
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
+    let retryCount = 0;
     let disposed = false;
 
     const connectWs = () => {
@@ -183,14 +184,19 @@ export const LiveCrowdDetectorPanel: React.FC = () => {
         wsRef.current = socket;
 
         socket.onopen = () => {
-          if (!disposed) setWsConnected(true);
+          if (disposed) return;
+          retryCount = 0;
+          setWsConnected(true);
         };
-        socket.onclose = () => {
+        socket.onclose = (evt) => {
           if (disposed) return;
           setWsConnected(false);
           if (wsRef.current === socket) wsRef.current = null;
+          if (evt.code === 1008 || evt.code === 1000 || retryCount >= 5) return;
+          const delayMs = Math.min(15000, 1500 * Math.pow(2, retryCount));
+          retryCount += 1;
           if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
-          reconnectTimer = window.setTimeout(connectWs, 1200);
+          reconnectTimer = window.setTimeout(connectWs, delayMs);
         };
         socket.onerror = () => {
           if (!disposed) setWsConnected(false);

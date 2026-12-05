@@ -47,3 +47,12 @@ def is_authorized_ws_operator(operator_id: str, token: str = "") -> bool:
         return False
     cleaned = operator_id.strip()
     return bool(cleaned and cleaned.lower() != "unauthenticated")
+
+
+def ensure_not_public_demo(operation: str) -> None:
+    """Block sensitive, hardware-bound, or privileged operations in public demo deployments."""
+    if settings.public_demo_mode:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"{operation} is disabled in Public Demo Mode. Only synthetic sample data is enabled.",
+        )

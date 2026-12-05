@@ -7,9 +7,10 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from database.session import get_db
 from services.live_camera_service import discover_camera_devices, live_camera_manager
-from utils.auth import require_authorized_operator
+from utils.auth import ensure_not_public_demo, require_authorized_operator
 
 router = APIRouter(prefix="/live-camera", tags=["Live Camera Streaming"])
 
@@ -53,6 +54,13 @@ def list_available_camera_devices(
     _: str = Depends(require_authorized_operator),
 ) -> Dict[str, Any]:
     """Detect connected Windows camera devices including DroidCam Virtual Webcam."""
+    if settings.public_demo_mode:
+        return {
+            "devices": [],
+            "recommended_index": None,
+            "public_demo_disabled": True,
+            "message": "Live hardware camera discovery is disabled in Public Demo Mode.",
+        }
     st = live_camera_manager.get_status()
     return discover_camera_devices(
         active_index=st["device_index"],
@@ -64,7 +72,13 @@ def list_available_camera_devices(
 def read_live_camera_status(
     _: str = Depends(require_authorized_operator),
 ) -> Dict[str, Any]:
-    return live_camera_manager.get_status()
+    st = live_camera_manager.get_status()
+    if settings.public_demo_mode:
+        st["public_demo_disabled"] = True
+        st["watchlist_targets"] = []
+        st["active_face_matches"] = []
+        st["watchlist_count"] = 0
+    return st
 
 
 @router.post("/connect")
@@ -73,6 +87,7 @@ def connect_live_camera(
     actor: str = Depends(require_authorized_operator),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
+    ensure_not_public_demo("Live surveillance camera connection")
     raw_url = payload.stream_url or payload.ip_address
     return live_camera_manager.connect(
         db,
@@ -96,6 +111,7 @@ def start_live_camera_monitoring(
     actor: str = Depends(require_authorized_operator),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
+    ensure_not_public_demo("Live surveillance monitoring")
     return live_camera_manager.start_monitoring(
         db,
         confidence_threshold=payload.confidence_threshold,
@@ -156,6 +172,7 @@ async def add_live_face_watchlist_photos(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """Upload one or more person photos to match against live surveillance frames."""
+    ensure_not_public_demo("Facial watchlist matching")
     parsed_labels: List[Optional[str]] = []
     if labels_json:
         try:
@@ -185,6 +202,7 @@ def update_live_face_watchlist_settings(
     payload: LiveFaceSettingsRequest,
     _: str = Depends(require_authorized_operator),
 ) -> Dict[str, Any]:
+    ensure_not_public_demo("Facial watchlist matching")
     return live_camera_manager.update_face_settings(
         face_detection_enabled=payload.face_detection_enabled,
         similarity_threshold=payload.similarity_threshold,
@@ -250,6 +268,7 @@ def update_live_camera_location(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """Sync operator/device live GPS coordinates to the live camera and active geospatial incidents."""
+    ensure_not_public_demo("Live GPS location tracking")
     return live_camera_manager.update_live_location(
         db,
         latitude=payload.latitude,
@@ -299,6 +318,7 @@ def stream_live_mjpeg(
     _: str = Depends(require_authorized_operator),
 ) -> StreamingResponse:
     """Authorized MJPEG backup stream for live processed frames."""
+    ensure_not_public_demo("Live surveillance camera stream")
     return StreamingResponse(
         _mjpeg_generator(),
         media_type="multipart/x-mixed-replace; boundary=frame",

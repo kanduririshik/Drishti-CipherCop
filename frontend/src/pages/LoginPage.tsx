@@ -122,7 +122,7 @@ export const LoginPage: React.FC = () => {
           }`}
         >
           <img
-            src="/drishti-logo.png"
+            src={`${import.meta.env.BASE_URL}drishti-logo.png`}
             alt="DRISHTI PORTAL Emblem"
             draggable={false}
             className="relative z-10 h-[310px] w-[310px] select-none object-contain contrast-110 saturate-125 brightness-105 drop-shadow-[0_0_24px_rgba(245,158,11,0.45)] drop-shadow-[0_14px_38px_rgba(37,122,253,0.48)] sm:h-[410px] sm:w-[410px]"
@@ -186,7 +186,7 @@ export const LoginPage: React.FC = () => {
               {/* Big Shining Crest Logo */}
               <div className="relative overflow-hidden rounded-full p-2">
                 <img
-                  src="/drishti-logo.png"
+                  src={`${import.meta.env.BASE_URL}drishti-logo.png`}
                   alt="DRISHTI PORTAL Crest"
                   draggable={false}
                   className="relative z-10 h-60 w-60 select-none object-contain contrast-110 saturate-125 brightness-105 drop-shadow-[0_0_22px_rgba(245,158,11,0.45)] drop-shadow-[0_12px_28px_rgba(37,122,253,0.45)] sm:h-64 sm:w-64"

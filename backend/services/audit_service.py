@@ -1,6 +1,7 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from models.audit_log import AuditLog
 
 
@@ -43,6 +44,8 @@ def list_audit_logs(
 ) -> List[AuditLog]:
     """Query audit log records ordered newest-first with optional filters."""
     query = db.query(AuditLog)
+    if settings.public_demo_mode:
+        query = query.filter(AuditLog.is_demo_data.is_(True))
     if severity:
         query = query.filter(AuditLog.severity == severity)
     if resource_type:
