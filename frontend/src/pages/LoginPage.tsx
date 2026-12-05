@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
-import { extractApiError } from "../services/client";
+import { extractApiError, wakeBackend } from "../services/client";
 import { alarmAudio } from "../utils/alarmAudio";
 
 export const LoginPage: React.FC = () => {
@@ -28,7 +28,21 @@ export const LoginPage: React.FC = () => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [slowWake, setSlowWake] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    wakeBackend().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!submitting) {
+      setSlowWake(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowWake(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [submitting]);
 
   // Pre-filled default demo credentials so operator can sign in immediately
   const [loginUsername, setLoginUsername] = useState("operator");
@@ -298,7 +312,13 @@ export const LoginPage: React.FC = () => {
                     className="group/btn mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A2240] via-[#10325E] to-[#174680] py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(11,34,62,0.28)] transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
                   >
                     <KeyRound className="h-4 w-4 text-amber-300" />
-                    <span>{submitting ? "Authenticating..." : "Sign In to Dashboard"}</span>
+                    <span>
+                      {submitting
+                        ? slowWake
+                          ? "Waking Server & Signing In..."
+                          : "Authenticating..."
+                        : "Sign In to Dashboard"}
+                    </span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5" />
                   </button>
                 </form>

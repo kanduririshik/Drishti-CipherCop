@@ -87,8 +87,17 @@ export function setApiOperatorContext(operatorName: string): void {
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 45000,
+  timeout: 95000,
 });
+
+export async function wakeBackend(): Promise<boolean> {
+  try {
+    await apiClient.get("/healthz", { timeout: 95000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 apiClient.interceptors.request.use((config) => {
   config.headers = config.headers || {};

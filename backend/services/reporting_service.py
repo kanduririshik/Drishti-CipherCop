@@ -3,11 +3,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-import pandas as pd
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -101,6 +96,8 @@ def generate_csv_report(
         "rule_triggered",
         "demo_data",
     ]
+    import pandas as pd
+
     df = pd.DataFrame(rows, columns=columns)
     filename = f"centrix_sentinel_report_{uuid.uuid4().hex[:8]}.csv"
     output_path = settings.exports_path / filename
@@ -128,6 +125,11 @@ def generate_pdf_report(
     actor: str = "Duty Operator",
 ) -> Path:
     """Export filtered incidents into a formatted PDF briefing inside backend/exports/."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
     settings.ensure_directories()
     incidents, cameras = _query_report_data(
         db,

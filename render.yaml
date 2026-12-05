@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: drishti-ciphercop
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_ENVIRONMENT
+        value: PROTOTYPE
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: PREWARM_YOLO
+        value: "false"
+      - key: PUBLIC_DEMO_MODE
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://drishti-portal.vercel.app,https://kanduririshik.github.io,http://localhost:5173
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://drishti-portal(-[a-z0-9-]+)?\.vercel\.app$
