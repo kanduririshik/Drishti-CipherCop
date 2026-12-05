@@ -1,8 +1,6 @@
-import os
 from pathlib import Path
 from typing import List
 
-from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
@@ -49,9 +47,7 @@ class Settings(BaseSettings):
 
     seed_demo_data: bool = True
     prewarm_yolo: bool = False
-    public_demo_mode: bool = Field(
-        default_factory=lambda: os.getenv("RENDER", "").strip().lower() in ("1", "true", "yes")
-    )
+    public_demo_mode: bool = False
 
     model_config = SettingsConfigDict(
         env_file=str(BACKEND_ROOT / ".env"),

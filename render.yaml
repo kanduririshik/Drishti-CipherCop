@@ -16,7 +16,7 @@ services:
       - key: PREWARM_YOLO
         value: "false"
       - key: PUBLIC_DEMO_MODE
-        value: "true"
+        value: "false"
       - key: CORS_ORIGINS
         value: https://drishti-portal.vercel.app,https://kanduririshik.github.io,http://localhost:5173
       - key: CORS_ORIGIN_REGEX
